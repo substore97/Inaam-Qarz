@@ -131,7 +131,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
         }
     }
 
-    // Every 10 minutes of actual reading → short countdown → ad.
+    // Every 20 minutes (AppConfig) of actual reading → short countdown → ad.
     var adCountdown by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(state is ReaderViewModel.UiState.Ready) {

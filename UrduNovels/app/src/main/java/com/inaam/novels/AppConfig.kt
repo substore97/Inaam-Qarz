@@ -5,8 +5,8 @@ package com.inaam.novels
  * app/build.gradle.kts ke upar wale hisse me hain.
  */
 object AppConfig {
-    /** Kitab parhte hue har itne waqt baad ad aye (10 minute). */
-    const val READING_AD_INTERVAL_MS = 10 * 60 * 1000L
+    /** Kitab parhte hue har itne waqt baad ad aye (20 minute). */
+    const val READING_AD_INTERVAL_MS = 20 * 60 * 1000L
 
     /** Ad dikhane se pehle chhota countdown (seconds) taake reader achanak click na kare. */
     const val AD_COUNTDOWN_SECONDS = 3

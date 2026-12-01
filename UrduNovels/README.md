@@ -6,7 +6,7 @@ Urdu novels (PDF) online parhne wali Android app. Kotlin + Jetpack Compose me ba
 - **2 tabs**: *Books* (saari kitabein) aur *Recent* (jo kitabein parhi hain, aakhri page aur % ke saath)
 - **Upar search**: kitab ya musannif ke naam se dhoondein (dono tabs me kaam karti hai)
 - **Resume**: kitab wahin se khulti hai jahan aap ne chhori thi
-- **Ads**: kitab kholne par interstitial ad, phir parhte hue **har 10 minute** baad ad
+- **Ads**: kitab kholne par interstitial ad, phir parhte hue **har 20 minute** baad ad
   (ad se pehle 3 second ka countdown). Home screen par neeche banner ad.
   Agar ad load na ho to kitab phir bhi khul jati hai – app kabhi nahi atakti.
 - **Sirf online reading**: download ka koi button nahi. PDF app ki private cache me rehti hai
