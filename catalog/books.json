@@ -1,0 +1,12 @@
+{
+  "books": [
+    {
+      "id": "b1796111121626",
+      "title": "chandni ka khat",
+      "author": "Inam Ur Rehman",
+      "cover": "covers\/b1796111121626-1796111121626.jpg",
+      "pdf": "pdfs\/b1796111121626-1796111121626.pdf",
+      "new": true
+    }
+  ]
+}
