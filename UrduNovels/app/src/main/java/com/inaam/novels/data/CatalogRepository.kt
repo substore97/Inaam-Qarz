@@ -49,8 +49,24 @@ class CatalogRepository(
         }.getOrDefault(emptyList())
     }
 
+    private val prefs = context.getSharedPreferences("catalog", Context.MODE_PRIVATE)
+
+    /** Called by the admin panel right after it changed books.json. */
+    fun applyAdminEdit(text: String) {
+        runCatching { cacheFile.writeText(text) }
+        prefs.edit().putLong("admin_edit_at", System.currentTimeMillis()).apply()
+        _state.value = State(books = parse(text), loadedFromNetwork = true)
+    }
+
     suspend fun refresh() = mutex.withLock {
         _state.value = _state.value.copy(isRefreshing = true, error = false)
+        // GitHub serves the old list for a few minutes after an edit. Keep the admin's
+        // fresh copy during that time instead of replacing it with the stale one.
+        if (System.currentTimeMillis() - prefs.getLong("admin_edit_at", 0L) in 0 until 6 * 60_000L) {
+            kotlinx.coroutines.delay(400)
+            _state.value = _state.value.copy(isRefreshing = false, loadedFromNetwork = true)
+            return@withLock
+        }
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val request = Request.Builder()

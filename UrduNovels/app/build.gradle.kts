@@ -12,9 +12,11 @@ plugins {
 // =====================================================================
 
 // Books ki list (JSON) ka online pata. Is file me apni novels add karen.
-// Default: is GitHub repo ki "main" branch me catalog/books.json
-val catalogUrl = (findProperty("catalogUrl") as String?)
-    ?: "https://raw.githubusercontent.com/substore97/Inaam-Qarz/main/catalog/books.json"
+// Kitabein is GitHub repo ke "catalog" folder me rehti hain (admin panel yahin upload karta hai).
+val githubOwner = "substore97"
+val githubRepo = "Inaam-Qarz"
+val githubBranch = (findProperty("catalogBranch") as String?) ?: "main"
+val catalogUrl = "https://raw.githubusercontent.com/$githubOwner/$githubRepo/$githubBranch/catalog/books.json"
 
 // AdMob IDs (https://admob.google.com se milenge).
 // Abhi ye Google ke TEST IDs hain. Release se pehle apne asli IDs lagayen.
@@ -46,6 +48,9 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
+        buildConfigField("String", "GITHUB_OWNER", "\"$githubOwner\"")
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
+        buildConfigField("String", "GITHUB_BRANCH", "\"$githubBranch\"")
     }
 
     androidResources {

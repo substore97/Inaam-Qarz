@@ -1,6 +1,11 @@
 package com.inaam.novels.ui.home
 
+import android.os.SystemClock
 import android.text.format.DateUtils
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import com.inaam.novels.AppConfig
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,7 +96,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(onOpenBook: (Book) -> Unit) {
+fun HomeScreen(onOpenBook: (Book) -> Unit, onOpenAdmin: () -> Unit = {}) {
     val context = LocalContext.current
     val app = context.app
     val catalog by app.catalog.state.collectAsState()
@@ -115,6 +120,7 @@ fun HomeScreen(onOpenBook: (Book) -> Unit) {
         Header(
             query = query,
             onQueryChange = { query = it },
+            onSecretTaps = onOpenAdmin,
             onSwitchLanguage = {
                 app.setLanguage(if (app.settings.language == "ur") "en" else "ur")
             },
@@ -176,8 +182,17 @@ fun HomeScreen(onOpenBook: (Book) -> Unit) {
 }
 
 @Composable
-private fun Header(query: String, onQueryChange: (String) -> Unit, onSwitchLanguage: () -> Unit) {
+private fun Header(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSecretTaps: () -> Unit,
+    onSwitchLanguage: () -> Unit,
+) {
     val focus = LocalFocusManager.current
+    // Hidden door for the owner: tap the app name 5 times quickly.
+    var taps by remember { mutableIntStateOf(0) }
+    var lastTap by remember { mutableLongStateOf(0L) }
+    val noRipple = remember { MutableInteractionSource() }
     Box(
         Modifier
             .fillMaxWidth()
@@ -192,7 +207,17 @@ private fun Header(query: String, onQueryChange: (String) -> Unit, onSwitchLangu
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(interactionSource = noRipple, indication = null) {
+                            val now = SystemClock.uptimeMillis()
+                            taps = if (now - lastTap < 1500) taps + 1 else 1
+                            lastTap = now
+                            if (taps >= AppConfig.ADMIN_TAPS) {
+                                taps = 0
+                                onSecretTaps()
+                            }
+                        },
                 )
                 TextButton(onClick = onSwitchLanguage) {
                     Icon(

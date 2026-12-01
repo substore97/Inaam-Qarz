@@ -24,4 +24,16 @@ object AppConfig {
     const val MAX_CACHE_BYTES = 500L * 1024 * 1024
 
     const val CATALOG_URL: String = BuildConfig.CATALOG_URL
+
+    // Admin panel in files ko GitHub repo me likhta hai.
+    const val GITHUB_OWNER: String = BuildConfig.GITHUB_OWNER
+    const val GITHUB_REPO: String = BuildConfig.GITHUB_REPO
+    const val GITHUB_BRANCH: String = BuildConfig.GITHUB_BRANCH
+    const val CATALOG_DIR = "catalog"
+
+    /** GitHub API se ek file zyada se zyada itni bari upload ho sakti hai. */
+    const val MAX_UPLOAD_BYTES = 95L * 1024 * 1024
+
+    /** App ke naam par itni baar tap karne se admin panel khulta hai. */
+    const val ADMIN_TAPS = 5
 }

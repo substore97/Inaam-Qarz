@@ -19,46 +19,23 @@ Urdu novels (PDF) online parhne wali Android app. Kotlin + Jetpack Compose me ba
 - Light/Dark theme, Android 6.0 (API 23) se le kar Android 16 tak har phone par chalti hai
 - Release APK sirf ~4 MB
 
-## 1) Apni novels kaise add karein
+## 1) Apni novels kaise add karein (Admin Panel)
 
-Kitabon ki list is repo ki `catalog/books.json` file me hai. App har dafa khulne par ye file
-internet se parhti hai – is liye **nayi kitab add karne ke liye app dobara publish karne ki zaroorat nahi**.
+Kitabein is repo ki `main` branch ke `catalog/` folder me rehti hain. App har dafa khulne par
+list internet se parhti hai – **nayi kitab ke liye app dobara publish nahi karni**.
 
-1. Apni PDF `catalog/pdfs/` folder me upload karein (GitHub website par *Add file → Upload files*).
-   Ek file 100 MB se chhoti honi chahiye.
-2. (Ikhtiyari) cover image `catalog/covers/` me daalein (JPG/PNG, lambi tasveer behtar, e.g. 480×700).
-   Cover na ho to app khud khoobsurat rangeen cover bana deti hai.
-3. `catalog/books.json` me kitab ka entry add karein:
+1. App me upar app ke naam par **5 baar jaldi jaldi tap** karein → Admin Panel khulta hai.
+2. Apna username aur password likhein. (5 ghalat koshishon par panel kuch dair ke liye lock ho jata hai.)
+3. **Sirf pehli baar** (har phone par ek dafa) GitHub *access key* paste karein:
+   GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** →
+   Generate new token → *Only select repositories* → `Inaam-Qarz` →
+   Permissions → **Contents: Read and write** → Generate → key copy kar ke app me paste karein.
+4. **+ Add book** → PDF chunein (max 95 MB) → pehla page khud cover ban jata hai → naam, musannif likhein → Save.
+5. Pencil se naam/PDF badlein, dustbin se kitab delete karein. Readers ko tabdeeli ~5 minute me nazar aati hai.
 
-```json
-{
-  "books": [
-    {
-      "id": "pehli-novel",
-      "title": "میری پہلی ناول",
-      "author": "مصنف کا نام",
-      "cover": "covers/pehli-novel.jpg",
-      "pdf": "pdfs/pehli-novel.pdf",
-      "new": true
-    },
-    {
-      "id": "doosri-novel",
-      "title": "دوسری ناول",
-      "author": "مصنف",
-      "pdf": "pdfs/doosri-novel.pdf"
-    }
-  ]
-}
-```
-
-- `id` har kitab ka alag aur hamesha ek jaisa rahe (isi se "kahan tak parha" yaad rehta hai).
-- `pdf` aur `cover` me poora link (`https://...`) bhi de sakte hain – PDF kisi bhi server par ho sakti hai.
-- `"new": true` se cover par "NEW" ka nishan aata hai.
-- Kitab badalni ho to **nayi file name** se upload karein (purana naam phone ki cache me reh sakta hai).
-- Comma `,` ka khayal rakhein – galat JSON se list load nahi hogi (https://jsonlint.com par check kar lein).
-
-> Ye file `main` branch se parhi jati hai. Repo **public** hona chahiye.
-> Link `app/build.gradle.kts` me `catalogUrl` hai – chahein to kisi aur jagah ka link laga dein.
+**Security:** username/password ka sirf hash app me hai (asal lafz nahi). Kitabein badalne wali
+access key app (APK) me bilkul nahi hoti – wo sirf aap ke phone me Android Keystore se encrypt ho kar
+rehti hai. Is liye APK khol kar bhi koi kuch upload/delete nahi kar sakta.
 
 ## 2) AdMob (ads se kamai)
 

@@ -15,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.inaam.novels.ui.admin.AdminScreen
 import com.inaam.novels.ui.home.HomeScreen
 import com.inaam.novels.ui.reader.ReaderScreen
 import com.inaam.novels.ui.theme.NovelsTheme
@@ -40,9 +41,15 @@ class MainActivity : AppCompatActivity() {
                     popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
                 ) {
                     composable("home") {
-                        HomeScreen(onOpenBook = { book ->
-                            nav.navigate("reader/${Uri.encode(book.id)}") { launchSingleTop = true }
-                        })
+                        HomeScreen(
+                            onOpenBook = { book ->
+                                nav.navigate("reader/${Uri.encode(book.id)}") { launchSingleTop = true }
+                            },
+                            onOpenAdmin = { nav.navigate("admin") { launchSingleTop = true } },
+                        )
+                    }
+                    composable("admin") {
+                        AdminScreen(onBack = { nav.popBackStack() })
                     }
                     composable(
                         "reader/{bookId}",
