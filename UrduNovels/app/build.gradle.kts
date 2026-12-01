@@ -13,7 +13,7 @@ plugins {
 
 // Aap ke Cloudflare Worker ka pata (kitabein yahin se aati hain, admin panel yahin upload karta hai).
 // Misal: https://urdu-novels.aapka-naam.workers.dev   (aakhir me "/" nahi)
-val serverUrl = ((findProperty("serverUrl") as String?) ?: "https://CHANGE-ME.workers.dev").trimEnd('/')
+val serverUrl = ((findProperty("serverUrl") as String?) ?: "https://old-brook-41b5.substore97.workers.dev").trimEnd('/')
 
 // AdMob IDs (https://admob.google.com se milenge).
 // Abhi ye Google ke TEST IDs hain. Release se pehle apne asli IDs lagayen.
