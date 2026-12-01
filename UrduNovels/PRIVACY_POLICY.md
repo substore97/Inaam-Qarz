@@ -1,8 +1,8 @@
-# Privacy Policy – Urdu Novels
+# Privacy Policy – ASH Urdu Novels
 
 _Last updated: [DATE]_
 
-This app ("Urdu Novels") is published by **[YOUR NAME]**. Contact: **[YOUR EMAIL]**.
+This app ("ASH Urdu Novels") is published by **[YOUR NAME]**. Contact: **[YOUR EMAIL]**.
 
 ## Information we collect
 We do not ask you to create an account and we do not collect your name, phone number or contacts.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Urdu Novels</string>
-    <string name="app_title">Urdu Novels</string>
+    <string name="app_name">ASH Urdu Novels</string>
+    <string name="app_title">ASH Urdu Novels</string>
     <string name="tab_books">Books</string>
     <string name="tab_recent">Recent</string>
     <string name="search_hint">Search books or authors</string>
