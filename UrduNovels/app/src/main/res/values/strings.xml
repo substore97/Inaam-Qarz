@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Urdu Novels</string>
+    <string name="app_title">Urdu Novels</string>
+    <string name="tab_books">Books</string>
+    <string name="tab_recent">Recent</string>
+    <string name="search_hint">Search books or authors</string>
+    <string name="clear_search">Clear search</string>
+    <string name="language_switch">اردو</string>
+    <string name="language_switch_desc">Change language to Urdu</string>
+    <string name="no_books">No books yet</string>
+    <string name="no_results">No books match \"%1$s\"</string>
+    <string name="no_recent">Books you read will appear here</string>
+    <string name="no_recent_hint">Open any book and it will be saved here with your last page.</string>
+    <string name="error_network">Could not connect. Check your internet and try again.</string>
+    <string name="offline_showing_saved">Offline – showing saved list</string>
+    <string name="retry">Try again</string>
+    <string name="refresh">Refresh</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="page_short">%1$d / %2$d</string>
+    <string name="continue_reading">Continue</string>
+    <string name="remove_recent">Remove from recent</string>
+    <string name="go_to_page">Go to page</string>
+    <string name="enter_page">Page number (1 – %1$d)</string>
+    <string name="go">Go</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_page">Enter a number between 1 and %1$d</string>
+    <string name="back">Back</string>
+    <string name="opening_book">Opening book…</string>
+    <string name="loading_percent">Loading %1$d%%</string>
+    <string name="first_open_note">First time takes a moment. Next time it opens instantly.</string>
+    <string name="error_book_not_found">Book not found. Go back and refresh the list.</string>
+    <string name="ad_in">Ad in %1$d…</string>
+    <string name="night_mode">Night reading</string>
+    <string name="day_mode">Day reading</string>
+    <string name="reset_zoom">Reset zoom</string>
+    <string name="zoom_hint">Pinch with two fingers to zoom</string>
+    <string name="new_badge">NEW</string>
+</resources>

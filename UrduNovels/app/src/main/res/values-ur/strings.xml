@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Urdu Novels</string>
+    <string name="app_title">اردو ناولز</string>
+    <string name="tab_books">کتابیں</string>
+    <string name="tab_recent">حالیہ</string>
+    <string name="search_hint">کتاب یا مصنف تلاش کریں</string>
+    <string name="clear_search">تلاش صاف کریں</string>
+    <string name="language_switch">English</string>
+    <string name="language_switch_desc">زبان انگریزی میں تبدیل کریں</string>
+    <string name="no_books">ابھی کوئی کتاب نہیں</string>
+    <string name="no_results">\"%1$s\" سے کوئی کتاب نہیں ملی</string>
+    <string name="no_recent">آپ کی پڑھی ہوئی کتابیں یہاں نظر آئیں گی</string>
+    <string name="no_recent_hint">کوئی بھی کتاب کھولیں، وہ آخری صفحے کے ساتھ یہاں محفوظ ہو جائے گی۔</string>
+    <string name="error_network">رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔</string>
+    <string name="offline_showing_saved">آف لائن – محفوظ فہرست دکھائی جا رہی ہے</string>
+    <string name="retry">دوبارہ کوشش کریں</string>
+    <string name="refresh">تازہ کریں</string>
+    <string name="page_of">صفحہ %1$d از %2$d</string>
+    <string name="page_short">%1$d / %2$d</string>
+    <string name="continue_reading">جاری رکھیں</string>
+    <string name="remove_recent">حالیہ سے ہٹائیں</string>
+    <string name="go_to_page">صفحے پر جائیں</string>
+    <string name="enter_page">صفحہ نمبر (1 – %1$d)</string>
+    <string name="go">جائیں</string>
+    <string name="cancel">منسوخ</string>
+    <string name="invalid_page">1 سے %1$d کے درمیان نمبر لکھیں</string>
+    <string name="back">واپس</string>
+    <string name="opening_book">کتاب کھل رہی ہے…</string>
+    <string name="loading_percent">لوڈ ہو رہی ہے %1$d%%</string>
+    <string name="first_open_note">پہلی بار تھوڑا وقت لگتا ہے، اگلی بار فوراً کھلے گی۔</string>
+    <string name="error_book_not_found">کتاب نہیں ملی۔ واپس جا کر فہرست تازہ کریں۔</string>
+    <string name="ad_in">اشتہار %1$d…</string>
+    <string name="night_mode">رات کا موڈ</string>
+    <string name="day_mode">دن کا موڈ</string>
+    <string name="reset_zoom">زوم ری سیٹ</string>
+    <string name="zoom_hint">زوم کے لیے دو انگلیوں سے پھیلائیں</string>
+    <string name="new_badge">نیا</string>
+</resources>

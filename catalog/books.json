@@ -1,0 +1,13 @@
+{
+  "books": [
+    {
+      "id": "sample-novel",
+      "title": "چاندنی کا سفر",
+      "author": "Sample Book",
+      "cover": "covers/sample-novel.jpg",
+      "pdf": "pdfs/sample-novel.pdf",
+      "description": "Namoone ki kitab - is ki jagah apni novel lagayen",
+      "new": true
+    }
+  ]
+}
