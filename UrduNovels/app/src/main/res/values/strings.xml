@@ -57,19 +57,15 @@
     <string name="admin_working">Please wait…</string>
     <string name="admin_cover_preview">First page (used as cover)</string>
     <string name="admin_no_books">No books yet. Tap + to upload your first PDF.</string>
-    <string name="admin_saved">Done. Readers will see the change within about 5 minutes.</string>
+    <string name="admin_saved">Done. Readers will see the change right away.</string>
     <string name="admin_err_login">Wrong username or password.</string>
-    <string name="admin_err_permission">This token is not allowed to change the books. Give it \"Contents: Read and write\" for this repository.</string>
     <string name="admin_err_network">Network problem. Check the internet and try again.</string>
-    <string name="admin_err_too_big">This PDF is too big (maximum 95 MB).</string>
+    <string name="admin_err_too_big">This PDF is too big (maximum 1 GB).</string>
     <string name="admin_err_title">Write the book name.</string>
     <string name="admin_err_pdf">Choose a PDF file.</string>
     <string name="admin_err_bad_pdf">This file could not be opened as a PDF.</string>
     <string name="admin_err_generic">Something went wrong (%1$s). Try again.</string>
     <string name="admin_err_locked">Too many wrong tries. Locked for %1$d minutes.</string>
-    <string name="admin_err_key">This access key is not valid. Paste a working key.</string>
-    <string name="admin_key_title">One-time setup</string>
-    <string name="admin_key_help">Paste your GitHub access key once. It is stored encrypted on this phone only – it is never inside the app that people download. Next time you only need your password.</string>
-    <string name="admin_key_label">Access key</string>
-    <string name="admin_key_save">Save key</string>
+    <string name="admin_total">%1$d books</string>
+    <string name="admin_err_server">The server is not set up yet. Add ADMIN_USER and ADMIN_PASS in Cloudflare.</string>
 </resources>

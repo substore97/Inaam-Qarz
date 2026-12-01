@@ -12,9 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.inaam.novels.AppConfig
 import com.inaam.novels.R
 import com.inaam.novels.app
-import com.inaam.novels.data.AdminBook
-import com.inaam.novels.data.AdminVault
-import com.inaam.novels.data.GitHubAdmin
+import com.inaam.novels.data.AdminApi
+import com.inaam.novels.data.Book
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,15 +25,16 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 
+/**
+ * Owner-only panel. The username + password are typed every time the panel is opened,
+ * are checked by the server, and are never saved on the phone or inside the app.
+ */
 class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     data class Ui(
         val loggedIn: Boolean = false,
-        /** Password was right but this phone has no access key yet (one-time setup). */
-        val needsKey: Boolean = false,
-        val books: List<AdminBook> = emptyList(),
         val loading: Boolean = false,
-        /** Non-null while an upload / save / delete is running. null progress = spinner. */
+        /** True while an upload / save / delete is running. null progress = spinner. */
         val busy: Boolean = false,
         val progress: Float? = null,
         val error: String? = null,
@@ -45,108 +45,60 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     class PickedPdf(val file: File, val preview: Bitmap, val suggestedTitle: String)
 
     private val appRef = application.app
-    private val vault = AdminVault(application)
-    private var api: GitHubAdmin? = null
+    private var api: AdminApi? = null
 
     private val _ui = MutableStateFlow(Ui())
     val ui: StateFlow<Ui> = _ui.asStateFlow()
 
-    private val booksFile = "books.json"
-
     private fun str(id: Int, vararg args: Any) = getApplication<Application>().getString(id, *args)
 
     private fun describe(t: Throwable): String = when {
-        t is GitHubAdmin.ApiException && t.code == 401 -> str(R.string.admin_err_key)
-        t is GitHubAdmin.ApiException && (t.code == 403 || t.code == 404) -> str(R.string.admin_err_permission)
-        t is GitHubAdmin.ApiException -> str(R.string.admin_err_generic, "${t.code} ${t.message}")
+        t is AdminApi.ApiException && t.error == "locked" -> str(R.string.admin_err_locked, t.minutes.coerceAtLeast(1))
+        t is AdminApi.ApiException && t.code == 401 -> str(R.string.admin_err_login)
+        t is AdminApi.ApiException && t.error == "not_configured" -> str(R.string.admin_err_server)
+        t is AdminApi.ApiException -> str(R.string.admin_err_generic, "${t.code} ${t.error}")
         t is IOException -> str(R.string.admin_err_network)
         else -> str(R.string.admin_err_generic, t.javaClass.simpleName)
     }
 
-    fun clearMessages() = _ui.update { it.copy(error = null, notice = null) }
-
-    /** Step 1: the owner's fixed username + password (checked against a hash). */
-    fun login(username: String, password: String) {
-        vault.lockedMinutes().let { m ->
-            if (m > 0) { _ui.update { it.copy(error = str(R.string.admin_err_locked, m)) }; return }
-        }
-        _ui.update { it.copy(loading = true, error = null) }
-        viewModelScope.launch {
-            val ok = withContext(Dispatchers.Default) { vault.checkLogin(username, password) }
-            if (!ok) {
-                val m = vault.lockedMinutes()
-                _ui.update {
-                    it.copy(
-                        loading = false,
-                        error = if (m > 0) str(R.string.admin_err_locked, m) else str(R.string.admin_err_login),
-                    )
-                }
-                return@launch
-            }
-            val token = withContext(Dispatchers.Default) { vault.loadToken() }
-            if (token == null) {
-                _ui.value = Ui(needsKey = true)
-            } else {
-                api = GitHubAdmin(appRef.httpClient, token)
-                _ui.value = Ui(loggedIn = true)
-                reload()
-            }
+    /** Wrong password in the middle of work (e.g. it was changed on the server) → back to login. */
+    private fun fail(t: Throwable) {
+        if (t is AdminApi.ApiException && (t.code == 401 || t.code == 429)) {
+            api = null
+            _ui.value = Ui(error = describe(t))
+        } else {
+            _ui.update { it.copy(loading = false, busy = false, progress = null, error = describe(t)) }
         }
     }
 
-    /** Step 2 (only once per phone): the access key that lets this phone change the books. */
-    fun submitKey(key: String) {
-        val token = key.trim()
-        if (token.isEmpty()) { _ui.update { it.copy(error = str(R.string.admin_err_key)) }; return }
+    fun clearMessages() = _ui.update { it.copy(error = null, notice = null) }
+
+    fun login(username: String, password: String) {
+        if (username.isBlank() || password.isEmpty()) {
+            _ui.update { it.copy(error = str(R.string.admin_err_login)) }
+            return
+        }
         _ui.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             try {
-                val client = GitHubAdmin(appRef.httpClient, token)
-                val books = withContext(Dispatchers.IO) {
-                    client.whoAmI()
-                    client.checkRepo()
-                    val list = AdminBook.parseList(client.readText(booksFile).first)
-                    vault.saveToken(token)
-                    list
-                }
+                val client = AdminApi(appRef.httpClient, username, password)
+                withContext(Dispatchers.IO) { client.login() }
                 api = client
-                _ui.value = Ui(loggedIn = true, books = books)
+                _ui.value = Ui(loggedIn = true)
+                runCatching { appRef.catalog.refresh() }
             } catch (t: Throwable) {
-                _ui.update { it.copy(loading = false, error = describe(t)) }
+                fail(t)
             }
         }
     }
 
-    /** Locks the panel again. The key stays (encrypted) so next time only the password is needed. */
     fun logout() {
         api = null
         _ui.value = Ui()
     }
 
-    /** Removes the access key from this phone completely. */
-    fun forgetKey() {
-        vault.clearToken()
-        logout()
-    }
-
     fun reload() {
-        val client = api ?: return
-        _ui.update { it.copy(loading = true, error = null) }
-        viewModelScope.launch {
-            try {
-                val books = withContext(Dispatchers.IO) { AdminBook.parseList(client.readText(booksFile).first) }
-                _ui.update { it.copy(loading = false, books = books) }
-            } catch (t: Throwable) {
-                if (t is GitHubAdmin.ApiException && t.code == 401) {
-                    // Key expired or was cancelled → ask for a new one.
-                    vault.clearToken()
-                    api = null
-                    _ui.value = Ui(needsKey = true, error = describe(t))
-                } else {
-                    _ui.update { it.copy(loading = false, error = describe(t)) }
-                }
-            }
-        }
+        viewModelScope.launch { runCatching { appRef.catalog.refresh() } }
     }
 
     /** Copies the chosen PDF into the app and draws its first page. */
@@ -198,7 +150,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
      * When a new PDF is picked, its first page becomes the cover automatically.
      */
     fun save(
-        existing: AdminBook?,
+        existing: Book?,
         title: String,
         author: String,
         isNew: Boolean,
@@ -211,79 +163,48 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _ui.update { it.copy(busy = true, progress = if (picked != null) 0f else null, error = null, notice = null) }
         viewModelScope.launch {
             try {
-                val (books, text) = withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO) {
                     val stamp = System.currentTimeMillis()
                     val id = existing?.id ?: "b$stamp"
                     val safe = id.filter { it.isLetterOrDigit() && it.code < 128 }.take(40).ifEmpty { "b" }
-                    var pdf = existing?.pdf.orEmpty()
-                    var cover = existing?.cover.orEmpty()
+                    var pdf: String? = null
+                    var cover: String? = null
                     if (picked != null) {
+                        // A new file name every time, so phones never show an old copy.
                         pdf = "pdfs/$safe-$stamp.pdf"
                         cover = "covers/$safe-$stamp.jpg"
-                        client.putFile(pdf, picked.file, "Upload ${title.trim()}") { p ->
-                            _ui.update { it.copy(progress = p) }
-                        }
+                        client.uploadPdf(pdf, picked.file) { p -> _ui.update { it.copy(progress = p) } }
                         _ui.update { it.copy(progress = null) }
                         val jpg = ByteArrayOutputStream().also {
                             picked.preview.compress(Bitmap.CompressFormat.JPEG, 85, it)
                         }.toByteArray()
-                        client.putBytes(cover, jpg, null, "Cover for ${title.trim()}")
+                        client.uploadSmall(cover, jpg, "image/jpeg")
                     }
-                    val book = AdminBook(
-                        id = id, title = title.trim(), author = author.trim(),
-                        pdf = pdf, cover = cover, isNew = isNew,
-                        description = existing?.description.orEmpty(),
-                    )
-                    // Always edit the newest copy of the list.
-                    val (oldText, sha) = client.readText(booksFile)
-                    val current = AdminBook.parseList(oldText)
-                    val updated = if (current.any { it.id == id }) current.map { if (it.id == id) book else it }
-                    else listOf(book) + current
-                    val newText = AdminBook.toText(updated)
-                    client.putBytes(booksFile, newText.toByteArray(), sha, "Update book list")
-                    // Old files of a replaced PDF are no longer needed.
-                    if (picked != null && existing != null) {
-                        removeFiles(client, existing)
-                        picked.file.delete()
-                    }
-                    updated to newText
+                    client.saveBook(id, title.trim(), author.trim(), isNew, pdf, cover)
+                    picked?.file?.delete()
                 }
-                appRef.catalog.applyAdminEdit(text)
-                _ui.update { it.copy(busy = false, progress = null, books = books, notice = str(R.string.admin_saved)) }
+                runCatching { appRef.catalog.refresh() }
+                _ui.update { it.copy(busy = false, progress = null, notice = str(R.string.admin_saved)) }
                 onDone()
             } catch (t: Throwable) {
-                _ui.update { it.copy(busy = false, progress = null, error = describe(t)) }
+                fail(t)
             }
         }
     }
 
-    fun delete(book: AdminBook) {
+    fun delete(book: Book) {
         val client = api ?: return
         _ui.update { it.copy(busy = true, progress = null, error = null, notice = null) }
         viewModelScope.launch {
             try {
-                val (books, text) = withContext(Dispatchers.IO) {
-                    val (oldText, sha) = client.readText(booksFile)
-                    val updated = AdminBook.parseList(oldText).filterNot { it.id == book.id }
-                    val newText = AdminBook.toText(updated)
-                    client.putBytes(booksFile, newText.toByteArray(), sha, "Remove ${book.title}")
-                    removeFiles(client, book)
-                    updated to newText
-                }
-                appRef.catalog.applyAdminEdit(text)
+                withContext(Dispatchers.IO) { client.deleteBook(book.id) }
                 appRef.progress.remove(book.id)
-                _ui.update { it.copy(busy = false, books = books, notice = str(R.string.admin_saved)) }
+                appRef.pdfCache.delete(book)
+                runCatching { appRef.catalog.refresh() }
+                _ui.update { it.copy(busy = false, notice = str(R.string.admin_saved)) }
             } catch (t: Throwable) {
-                _ui.update { it.copy(busy = false, error = describe(t)) }
+                fail(t)
             }
-        }
-    }
-
-    /** Best effort – the book is already gone from the list even if this fails. */
-    private fun removeFiles(client: GitHubAdmin, book: AdminBook) {
-        for (path in listOf(book.pdf, book.cover)) {
-            if (path.isEmpty() || path.startsWith("http")) continue
-            runCatching { client.delete(path, "Remove file of ${book.title}") }
         }
     }
 }

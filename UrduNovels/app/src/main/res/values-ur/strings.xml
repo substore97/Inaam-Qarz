@@ -57,19 +57,15 @@
     <string name="admin_working">انتظار کریں…</string>
     <string name="admin_cover_preview">پہلا صفحہ (سرورق)</string>
     <string name="admin_no_books">ابھی کوئی کتاب نہیں۔ پہلی پی ڈی ایف اپ لوڈ کرنے کے لیے + دبائیں۔</string>
-    <string name="admin_saved">ہو گیا۔ قارئین کو تبدیلی تقریباً 5 منٹ میں نظر آئے گی۔</string>
+    <string name="admin_saved">ہو گیا۔ قارئین کو تبدیلی فوراً نظر آئے گی۔</string>
     <string name="admin_err_login">یوزر نیم یا پاس ورڈ غلط ہے۔</string>
-    <string name="admin_err_permission">اس ٹوکن کو کتابیں بدلنے کی اجازت نہیں۔ اسے اس ریپوزٹری کے لیے \"Contents: Read and write\" دیں۔</string>
     <string name="admin_err_network">نیٹ ورک کا مسئلہ ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔</string>
-    <string name="admin_err_too_big">یہ پی ڈی ایف بہت بڑی ہے (زیادہ سے زیادہ 95 ایم بی)۔</string>
+    <string name="admin_err_too_big">یہ پی ڈی ایف بہت بڑی ہے (زیادہ سے زیادہ 1 جی بی)۔</string>
     <string name="admin_err_title">کتاب کا نام لکھیں۔</string>
     <string name="admin_err_pdf">پی ڈی ایف فائل منتخب کریں۔</string>
     <string name="admin_err_bad_pdf">یہ فائل پی ڈی ایف کے طور پر نہیں کھل سکی۔</string>
     <string name="admin_err_generic">کچھ غلط ہو گیا (%1$s)۔ دوبارہ کوشش کریں۔</string>
     <string name="admin_err_locked">بہت زیادہ غلط کوششیں۔ %1$d منٹ کے لیے بند ہے۔</string>
-    <string name="admin_err_key">یہ ایکسس کی درست نہیں۔ درست کی پیسٹ کریں۔</string>
-    <string name="admin_key_title">ایک بار کی سیٹنگ</string>
-    <string name="admin_key_help">اپنی گِٹ ہب ایکسس کی ایک بار پیسٹ کریں۔ یہ صرف اسی فون میں خفیہ طور پر محفوظ رہتی ہے اور لوگوں کے ڈاؤن لوڈ کردہ ایپ میں کبھی نہیں ہوتی۔ اگلی بار صرف پاس ورڈ چاہیے ہوگا۔</string>
-    <string name="admin_key_label">ایکسس کی</string>
-    <string name="admin_key_save">محفوظ کریں</string>
+    <string name="admin_total">%1$d کتابیں</string>
+    <string name="admin_err_server">سرور ابھی سیٹ نہیں ہوا۔ کلاؤڈ فلیئر میں ADMIN_USER اور ADMIN_PASS شامل کریں۔</string>
 </resources>

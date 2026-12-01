@@ -19,23 +19,28 @@ Urdu novels (PDF) online parhne wali Android app. Kotlin + Jetpack Compose me ba
 - Light/Dark theme, Android 6.0 (API 23) se le kar Android 16 tak har phone par chalti hai
 - Release APK sirf ~4 MB
 
-## 1) Apni novels kaise add karein (Admin Panel)
+## 1) Kitabein kahan rehti hain aur kaise add hoti hain
 
-Kitabein is repo ki `main` branch ke `catalog/` folder me rehti hain. App har dafa khulne par
-list internet se parhti hai – **nayi kitab ke liye app dobara publish nahi karni**.
+Kitabein **Cloudflare R2** bucket (`urdu-novels`) me rehti hain. `server/worker.js` ek chhota
+Cloudflare Worker hai jo readers ko kitabein deta hai aur admin panel ke upload/edit/delete sambhalta hai.
+Nayi kitab ke liye app dobara publish nahi karni.
 
-1. App me upar app ke naam par **5 baar jaldi jaldi tap** karein → Admin Panel khulta hai.
-2. Apna username aur password likhein. (5 ghalat koshishon par panel kuch dair ke liye lock ho jata hai.)
-3. **Sirf pehli baar** (har phone par ek dafa) GitHub *access key* paste karein:
-   GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** →
-   Generate new token → *Only select repositories* → `Inaam-Qarz` →
-   Permissions → **Contents: Read and write** → Generate → key copy kar ke app me paste karein.
-4. **+ Add book** → PDF chunein (max 95 MB) → pehla page khud cover ban jata hai → naam, musannif likhein → Save.
-5. Pencil se naam/PDF badlein, dustbin se kitab delete karein. Readers ko tabdeeli ~5 minute me nazar aati hai.
+### Server lagana (ek dafa)
+1. Cloudflare dashboard → R2 → bucket `urdu-novels` banayein.
+2. Compute (Workers) → Create → "Hello World" Worker → naam `urdu-novels` → Deploy.
+3. Edit code → sab mita kar `server/worker.js` ka poora code paste karein → Deploy.
+4. Worker → Settings → Bindings → Add → R2 bucket → Variable name `BOOKS`, bucket `urdu-novels`.
+5. Worker → Settings → Variables and Secrets → do **Secret** add karein: `ADMIN_USER` aur `ADMIN_PASS`.
+6. Worker ka pata (`https://urdu-novels.<naam>.workers.dev`) `app/build.gradle.kts` me `serverUrl` me likhein.
 
-**Security:** username/password ka sirf hash app me hai (asal lafz nahi). Kitabein badalne wali
-access key app (APK) me bilkul nahi hoti – wo sirf aap ke phone me Android Keystore se encrypt ho kar
-rehti hai. Is liye APK khol kar bhi koi kuch upload/delete nahi kar sakta.
+### Kitab add karna
+1. App me upar app ke naam par **5 baar jaldi jaldi tap** karein → Admin Panel.
+2. Username aur password likhein (server check karta hai; 5 ghalat koshishon par lock).
+3. **+ Add book** → PDF chunein (1 GB tak) → pehla page khud cover ban jata hai → naam, musannif → Save.
+4. Pencil se tabdeeli, dustbin se delete. Readers ko tabdeeli foran nazar aati hai.
+
+**Security:** username/password app (APK) me kahin nahi hain – sirf Cloudflare me Secret ke taur par.
+Password badalna ho to Cloudflare me `ADMIN_PASS` badal dein; app dobara banane ki zaroorat nahi.
 
 ## 2) AdMob (ads se kamai)
 

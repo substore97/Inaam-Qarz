@@ -11,12 +11,9 @@ plugins {
 //  APP SETTINGS  —  Play Store par publish karne se pehle yahan badlen
 // =====================================================================
 
-// Books ki list (JSON) ka online pata. Is file me apni novels add karen.
-// Kitabein is GitHub repo ke "catalog" folder me rehti hain (admin panel yahin upload karta hai).
-val githubOwner = "substore97"
-val githubRepo = "Inaam-Qarz"
-val githubBranch = (findProperty("catalogBranch") as String?) ?: "main"
-val catalogUrl = "https://raw.githubusercontent.com/$githubOwner/$githubRepo/$githubBranch/catalog/books.json"
+// Aap ke Cloudflare Worker ka pata (kitabein yahin se aati hain, admin panel yahin upload karta hai).
+// Misal: https://urdu-novels.aapka-naam.workers.dev   (aakhir me "/" nahi)
+val serverUrl = ((findProperty("serverUrl") as String?) ?: "https://CHANGE-ME.workers.dev").trimEnd('/')
 
 // AdMob IDs (https://admob.google.com se milenge).
 // Abhi ye Google ke TEST IDs hain. Release se pehle apne asli IDs lagayen.
@@ -47,10 +44,7 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
-        buildConfigField("String", "GITHUB_OWNER", "\"$githubOwner\"")
-        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
-        buildConfigField("String", "GITHUB_BRANCH", "\"$githubBranch\"")
+        buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
     }
 
     androidResources {

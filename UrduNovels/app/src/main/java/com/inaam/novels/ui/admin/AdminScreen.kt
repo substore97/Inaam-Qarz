@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +64,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.inaam.novels.app
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,31 +75,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.inaam.novels.AppConfig
 import com.inaam.novels.R
-import com.inaam.novels.data.AdminBook
 import com.inaam.novels.data.Book
 import com.inaam.novels.ui.components.BookCover
 import kotlinx.coroutines.launch
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlin.math.roundToInt
 
 /** What the editor is showing: a brand-new book or an existing one. */
-private class EditTarget(val book: AdminBook?)
-
-private fun AdminBook.asBook(): Book {
-    val base = AppConfig.CATALOG_URL.toHttpUrlOrNull()
-    fun full(p: String) = if (p.startsWith("http")) p else base?.resolve(p)?.toString()
-    return Book(id, title, author, full(pdf).orEmpty(), cover.takeIf { it.isNotEmpty() }?.let(::full))
-}
+private class EditTarget(val book: Book?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(onBack: () -> Unit) {
     val vm: AdminViewModel = viewModel()
     val ui by vm.ui.collectAsState()
+    val catalog by LocalContext.current.app.catalog.state.collectAsState()
     var editing by remember { mutableStateOf<EditTarget?>(null) }
-    var deleting by remember { mutableStateOf<AdminBook?>(null) }
+    var deleting by remember { mutableStateOf<Book?>(null) }
 
     BackHandler(enabled = editing != null && !ui.busy) { editing = null; vm.clearMessages() }
     BackHandler(enabled = ui.busy) { /* wait until the upload finishes */ }
@@ -144,7 +139,6 @@ fun AdminScreen(onBack: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(padding).imePadding()) {
             val target = editing
             when {
-                ui.needsKey -> KeyForm(ui, vm::submitKey)
                 !ui.loggedIn -> LoginForm(ui, vm::login)
                 target != null -> Editor(
                     vm = vm,
@@ -154,6 +148,8 @@ fun AdminScreen(onBack: () -> Unit) {
                 )
                 else -> BookList(
                     ui = ui,
+                    books = catalog.books,
+                    refreshing = catalog.isRefreshing,
                     onEdit = { vm.clearMessages(); editing = EditTarget(it) },
                     onDelete = { deleting = it },
                 )
@@ -240,41 +236,15 @@ private fun LoginForm(ui: AdminViewModel.Ui, onLogin: (String, String) -> Unit) 
 }
 
 @Composable
-private fun KeyForm(ui: AdminViewModel.Ui, onSave: (String) -> Unit) {
-    var key by remember { mutableStateOf("") }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(stringResource(R.string.admin_key_title), style = MaterialTheme.typography.titleLarge)
-        Text(
-            stringResource(R.string.admin_key_help),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-            value = key,
-            onValueChange = { key = it },
-            label = { Text(stringResource(R.string.admin_key_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Messages(ui)
-        Button(
-            onClick = { onSave(key) },
-            enabled = !ui.loading,
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-        ) {
-            if (ui.loading) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-            else Text(stringResource(R.string.admin_key_save))
-        }
-    }
-}
-
-@Composable
-private fun BookList(ui: AdminViewModel.Ui, onEdit: (AdminBook) -> Unit, onDelete: (AdminBook) -> Unit) {
+private fun BookList(
+    ui: AdminViewModel.Ui,
+    books: List<Book>,
+    refreshing: Boolean,
+    onEdit: (Book) -> Unit,
+    onDelete: (Book) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = remember(books, query) { books.filter { it.matches(query) } }
     LazyColumn(
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -282,13 +252,27 @@ private fun BookList(ui: AdminViewModel.Ui, onEdit: (AdminBook) -> Unit, onDelet
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (ui.loading || ui.busy) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(28.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    stringResource(R.string.admin_total, books.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (refreshing || ui.busy) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 Messages(ui)
             }
         }
-        if (ui.books.isEmpty() && !ui.loading) {
+        if (books.isEmpty() && !refreshing) {
             item {
                 Text(
                     stringResource(R.string.admin_no_books),
@@ -298,7 +282,7 @@ private fun BookList(ui: AdminViewModel.Ui, onEdit: (AdminBook) -> Unit, onDelet
                 )
             }
         }
-        items(ui.books, key = { it.id }) { book ->
+        items(shown, key = { it.id }) { book ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -306,7 +290,7 @@ private fun BookList(ui: AdminViewModel.Ui, onEdit: (AdminBook) -> Unit, onDelet
             ) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     BookCover(
-                        book.asBook(),
+                        book,
                         Modifier.width(52.dp).aspectRatio(0.68f).clip(RoundedCornerShape(6.dp)),
                         titleSize = 8.sp,
                     )
@@ -348,7 +332,7 @@ private fun BookList(ui: AdminViewModel.Ui, onEdit: (AdminBook) -> Unit, onDelet
 private fun Editor(
     vm: AdminViewModel,
     ui: AdminViewModel.Ui,
-    existing: AdminBook?,
+    existing: Book?,
     onSaved: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -397,7 +381,7 @@ private fun Editor(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    existing != null -> BookCover(existing.asBook(), Modifier.fillMaxSize(), titleSize = 11.sp)
+                    existing != null -> BookCover(existing, Modifier.fillMaxSize(), titleSize = 11.sp)
                     else -> Icon(
                         Icons.Filled.PictureAsPdf, null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,

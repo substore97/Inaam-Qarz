@@ -23,16 +23,16 @@ object AppConfig {
     /** Books phone ki private cache me rakhi jati hain taake dobara foran khulen. */
     const val MAX_CACHE_BYTES = 500L * 1024 * 1024
 
-    const val CATALOG_URL: String = BuildConfig.CATALOG_URL
+    /** Cloudflare Worker ka pata (app/build.gradle.kts me serverUrl). */
+    const val SERVER_URL: String = BuildConfig.SERVER_URL
+    const val CATALOG_URL = "$SERVER_URL/catalog"
+    const val FILES_URL = "$SERVER_URL/file/"
 
-    // Admin panel in files ko GitHub repo me likhta hai.
-    const val GITHUB_OWNER: String = BuildConfig.GITHUB_OWNER
-    const val GITHUB_REPO: String = BuildConfig.GITHUB_REPO
-    const val GITHUB_BRANCH: String = BuildConfig.GITHUB_BRANCH
-    const val CATALOG_DIR = "catalog"
+    /** Ek PDF zyada se zyada itni bari upload ho sakti hai. */
+    const val MAX_UPLOAD_BYTES = 1024L * 1024 * 1024
 
-    /** GitHub API se ek file zyada se zyada itni bari upload ho sakti hai. */
-    const val MAX_UPLOAD_BYTES = 95L * 1024 * 1024
+    /** Bari PDF itne bare tukron me upload hoti hai. */
+    const val UPLOAD_PART_BYTES = 10 * 1024 * 1024
 
     /** App ke naam par itni baar tap karne se admin panel khulta hai. */
     const val ADMIN_TAPS = 5
