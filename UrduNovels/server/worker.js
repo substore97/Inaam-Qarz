@@ -235,11 +235,50 @@ async function admin(request, env, url) {
   return json({ error: "not_found" }, 404);
 }
 
+const PRIVACY_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy - ASH Urdu Novels</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1b1b1b;background:#fff}
+h1{color:#083B32}h2{color:#083B32;margin-top:28px}a{color:#0b6b5a}</style></head><body>
+<h1>Privacy Policy &ndash; ASH Urdu Novels</h1>
+<p><em>Last updated: 8 December 2026</em></p>
+<p>This policy explains how the Android app &ldquo;ASH Urdu Novels&rdquo; (package com.ash.urdunovels) handles information.
+Contact: <a href="mailto:substore97@gmail.com">substore97@gmail.com</a></p>
+<h2>Information we collect</h2>
+<p>The app does not require an account. We do not collect your name, email, phone number, contacts, photos or files.
+Your reading progress (the last page of each book) and your language setting are stored only on your device.</p>
+<h2>Advertising (Google AdMob)</h2>
+<p>The app shows ads from Google AdMob. To show and measure ads, Google may collect and share information such as
+your device&rsquo;s advertising ID, IP address (approximate location), app interactions, and crash and diagnostic data.
+Users in the EEA, UK and Switzerland are asked for consent before personalised ads are shown.
+Learn more: <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from apps that use its services</a>.</p>
+<p>You can reset or delete your advertising ID in your phone settings (Settings &rarr; Google &rarr; Ads, or Settings &rarr; Privacy &rarr; Ads).</p>
+<h2>Books and internet</h2>
+<p>Books are streamed from our server over an encrypted (HTTPS) connection. Our server, hosted on Cloudflare, receives standard
+request data such as your IP address to deliver the files; we do not use it to identify you.
+Opened books are kept temporarily in the app&rsquo;s private cache so they open faster; this cache is removed when you clear the app&rsquo;s data or uninstall it.</p>
+<h2>Data security</h2>
+<p>All data sent between the app and our server or Google is encrypted in transit.</p>
+<h2>Children</h2>
+<p>This app is not directed at children under 13 and we do not knowingly collect information from children.</p>
+<h2>Your choices</h2>
+<p>You can stop all collection by uninstalling the app. For any question or request, email
+<a href="mailto:substore97@gmail.com">substore97@gmail.com</a>.</p>
+<h2>Changes</h2>
+<p>We may update this policy from time to time. Changes will be posted on this page.</p>
+</body></html>`;
+
 export default {
   async fetch(request, env) {
     try {
-      if (!env.BOOKS) return json({ error: "not_configured" }, 500);
       const url = new URL(request.url);
+      if (url.pathname === "/privacy") {
+        return new Response(PRIVACY_HTML, {
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+        });
+      }
+      if (!env.BOOKS) return json({ error: "not_configured" }, 500);
       if (url.pathname.startsWith("/admin/")) return await admin(request, env, url);
       if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "not_found" }, 404);
       if (url.pathname === "/catalog") return await serveCatalog(request, env);
