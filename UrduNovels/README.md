@@ -76,7 +76,7 @@ Password badalna ho to Cloudflare me `ADMIN_PASS` badal dein; app dobara banane 
    ```
    phir `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`.
 4. Har naye update par `app/build.gradle.kts` me `versionCode` 1 barha dein.
-5. Package name `com.inaam.novels` hai – Play Store par pehle se ho to `applicationId` badal dein.
+5. Package name `com.ash.urdunovels` hai – Play Store par publish hone ke baad ye kabhi nahi badalta.
 
 ## 4) Play Store checklist
 - Store icon: `play-store/icon-512.png`, feature graphic: `play-store/feature-graphic-1024x500.png`

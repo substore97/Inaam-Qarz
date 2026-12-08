@@ -38,7 +38,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.inaam.novels"
+        applicationId = "com.ash.urdunovels"
         minSdk = 23
         targetSdk = 36
         versionCode = 1
