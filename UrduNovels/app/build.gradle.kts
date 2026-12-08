@@ -16,10 +16,10 @@ plugins {
 val serverUrl = ((findProperty("serverUrl") as String?) ?: "https://old-brook-41b5.substore97.workers.dev").trimEnd('/')
 
 // AdMob IDs (https://admob.google.com se milenge).
-// Abhi ye Google ke TEST IDs hain. Release se pehle apne asli IDs lagayen.
-val admobAppId = "ca-app-pub-3940256099942544~3347511713"
-val admobInterstitialId = "ca-app-pub-3940256099942544/1033173712"
-val admobBannerId = "ca-app-pub-3940256099942544/9214589741"
+// ASH Urdu Novels ke asli AdMob IDs.
+val admobAppId = "ca-app-pub-5093180422676561~3095618262"
+val admobInterstitialId = "ca-app-pub-5093180422676561/4751480710"
+val admobBannerId = "ca-app-pub-5093180422676561/2125317375"
 
 // Google ke test IDs (debug build hamesha yehi use karti hai taake
 // aap ka AdMob account testing ki wajah se ban na ho).
