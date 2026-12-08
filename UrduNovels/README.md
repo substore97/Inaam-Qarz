@@ -16,7 +16,7 @@ Urdu novels (PDF) online parhne wali Android app. Kotlin + Jetpack Compose me ba
 - **Kisi bhi page par jayein**: upar "#" button se page number likhein, ya neeche slider khenchein
 - **Night reading mode**, screen parhte waqt band nahi hoti
 - **English + Urdu**: default English; upar "اردو / English" button se zaban badlein (Urdu me RTL layout)
-- Light/Dark theme, Android 6.0 (API 23) se le kar Android 16 tak har phone par chalti hai
+- Light/Dark theme, Android 7.0 (API 24) se le kar Android 16 tak har phone par chalti hai
 - Release APK sirf ~4 MB
 
 ## 1) Kitabein kahan rehti hain aur kaise add hoti hain

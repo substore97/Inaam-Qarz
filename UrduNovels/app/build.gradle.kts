@@ -39,7 +39,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ash.urdunovels"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
